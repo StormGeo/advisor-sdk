@@ -3,6 +3,12 @@ import axios, {
   AxiosInstance,
   AxiosRequestConfig,
 } from "axios"
+
+import { AlertsSubscription } from "./AlertsSubscription"
+import type {
+  AlertsSubscriptionHandle,
+  AlertsSubscriptionOptions,
+} from "./alertTypes"
 import {
   ChartRoutes,
   ClimatologyRoutes,
@@ -559,6 +565,9 @@ export class AdvisorCore {
      */
     getAlerts: async (): Promise<ApiResponse> => {
       return this.makeRequest("GET", "v1/monitoring/alerts")
+    },
+    subscribeAlerts: (options: AlertsSubscriptionOptions): AlertsSubscriptionHandle => {
+      return new AlertsSubscription(this.client, this.headers, options)
     },
   }
 

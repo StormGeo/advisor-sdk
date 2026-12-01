@@ -14,6 +14,7 @@ Advisor Software Development Kit for nodeJS.
       - [Current Weather:](#current-weather)
       - [Forecast:](#forecast)
       - [Monitoring:](#monitoring)
+      - [Real-time monitoring alerts:](#real-time-monitoring-alerts)
       - [Observed:](#observed)
       - [Stations:](#stations)
       - [Storage:](#storage)
@@ -172,6 +173,50 @@ if (response.error) {
   console.log(response.data)
 }
 ```
+
+#### Real-time monitoring alerts:
+```javascript
+const subscription = advisor.monitoring.subscribeAlerts({
+  onAlerts: ({ alerts }) => {
+    // Receives each message from the stream, including the first one and messages after reconnects.
+    console.log('Alerts:', alerts)
+  },
+  onError: (error) => {
+    console.error(error.message, error.status, error.retryable)
+  },
+  onStateChange: (state) => {
+    console.log('Alert stream:', state)
+  },
+})
+
+// Close the connection when the application no longer needs updates.
+// subscription.close()
+// await subscription.closed
+```
+
+`subscribeAlerts()` opens `GET /v1/monitoring/alerts/real-time` and sends the SDK token in the `x-advisor-token` header.
+The token's plan needs access to the `alertsRealTime` resource.
+
+`onAlerts` receives every SSE message in the same shape: a `connectionId` identifying the open connection and an
+`alerts` array whose items contain `alertId`, `status`, `text`, `dateBegin`, `dateEnd`, and `location` (`id`, `name`,
+`latitude`, and `longitude`). The first message and messages after reconnects use the same callback and payload shape.
+Additional fields are preserved.
+
+The `onAlerts` and `onError` callbacks may return a promise. While the subscription is open, alert callbacks finish in
+message order before the next message is processed. The stream state is `connecting`, `connected`, `reconnecting`, or
+`closed`. `connected` means the first alerts callback has completed. A callback can call `close()` and await `closed`.
+Callbacks already in progress may continue after the subscription releases its resources.
+
+The SDK retries network failures, HTTP 408, HTTP 429, and HTTP 5xx responses up to five times by default, using exponential
+backoff from one second to 30 seconds with jitter. Authentication and other client errors are terminal. Configure
+`reconnect.maxRetries`, `reconnect.initialDelayMs`, `reconnect.maxDelayMs`, `reconnect.jitter`, and
+`reconnect.stableConnectionMs` to change that policy. `connectTimeoutMs` limits the wait for response headers and gives
+HTTP error bodies a separate deadline of the same duration. If an error body times out, the SDK reports the HTTP status
+and applies the usual retry policy. `heartbeatTimeoutMs` controls how long the stream can remain without data or a
+heartbeat. The SDK honors `Retry-After` for HTTP 429 responses. An `AbortSignal` can also close the subscription.
+
+Every reconnect opens a new API request and consumes the applicable request quota. Alerts published while disconnected
+are not replayed by the API.
 
 
 #### Observed:

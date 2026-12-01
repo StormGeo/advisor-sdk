@@ -1,3 +1,7 @@
+import type {
+  AlertsSubscriptionHandle,
+  AlertsSubscriptionOptions,
+} from "./alertTypes"
 import {
   ApiResponse,
   ClimatologyPayload,
@@ -19,6 +23,7 @@ import {
   PlanLocalePayload,
   StaticMapPayload
 } from "./payloads"
+
 /**
  * @typedef {Object} WeatherPayload
  * @property {string} stationId
@@ -345,6 +350,12 @@ export interface MonitoringRoutes {
    * @returns {Promise<{data: Object|null, error: Object|null}>} API response.
    */
   getAlerts: () => Promise<ApiResponse>
+  /**
+   * Subscribe to current and real-time alerts using Server-Sent Events.
+   * GET /v1/monitoring/alerts/real-time
+   * @param {AlertsSubscriptionOptions} options alerts, error, and lifecycle callbacks.
+   */
+  subscribeAlerts: (options: AlertsSubscriptionOptions) => AlertsSubscriptionHandle
 }
 
 export interface StationsRoutes {
