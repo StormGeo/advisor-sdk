@@ -543,14 +543,14 @@ function parseRetryAfter(value: unknown): number | undefined {
 function normalizeMonitoringAlerts(value: unknown): MonitoringAlerts | undefined {
   if (!isRecord(value) || value.connectionId == null || !Array.isArray(value.alerts)) return undefined
 
-  const requiredAlertFields = ["alertId", "status", "text", "dateBegin", "dateEnd"]
+  const requiredAlertFields = ["alertId", "status", "text", "dateBegin", "dateEnd", "location"]
   const requiredLocationFields = ["id", "name", "latitude", "longitude"]
 
   for (const alert of value.alerts) {
     if (!isRecord(alert) || !isRecord(alert.location)) return undefined
-    if (requiredAlertFields.some((field) => alert[field] == null)) return undefined
+    if (requiredAlertFields.some((field) => !(field in alert))) return undefined
     const location = alert.location
-    if (requiredLocationFields.some((field) => location[field] == null)) return undefined
+    if (requiredLocationFields.some((field) => !(field in location))) return undefined
   }
 
   return value as unknown as MonitoringAlerts

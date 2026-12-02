@@ -206,7 +206,7 @@ export class AdvisorCore {
       throw new Error("Delay must be a non-negative number.")
     }
 
-    this.baseURL = "https://advisor-core.climatempo.io/api/"
+    this.baseURL = process?.env?.ADVISOR_CORE_BASE_URL ?? "https://advisor-core.climatempo.io/api/"
     this.token = token
     this.retries = retries
     this.delay = delay * 1000
